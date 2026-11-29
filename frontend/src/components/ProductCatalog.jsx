@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import ProductCard from './ProductCard'
 
-function ProductCatalog({ onAgregar }) {
+function ProductCatalog({ onAgregar, versionCatalogo }) {
   const [productos, setProductos] = useState([])
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState('')
@@ -27,7 +27,7 @@ function ProductCatalog({ onAgregar }) {
         setError(error.message)
         setCargando(false)
       })
-  }, [])
+  }, [versionCatalogo])
 
   function obtenerImagen(nombre) {
     const nombreProducto = nombre?.toLowerCase() || ''
