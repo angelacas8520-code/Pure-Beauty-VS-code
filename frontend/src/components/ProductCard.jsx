@@ -1,5 +1,7 @@
 
 function ProductCard({ nombre, precio, imagen, cantidad, onAgregar }) {
+  const agotado = cantidad <= 0
+
   return (
     <article className="product-card">
       <div className="product-card-img-box">
@@ -17,15 +19,16 @@ function ProductCard({ nombre, precio, imagen, cantidad, onAgregar }) {
       </span>
 
       <p className="product-card-stock">
-        Disponibles: {cantidad}
+        {agotado ? 'Agotado' : `Disponibles: ${cantidad}`}
       </p>
 
       <button
         type="button"
         className="btn btn-magenta"
         onClick={onAgregar}
+        disabled={agotado}
       >
-        Agregar al carrito
+        {agotado ? 'Sin existencias' : 'Agregar al carrito'}
       </button>
     </article>
   )
