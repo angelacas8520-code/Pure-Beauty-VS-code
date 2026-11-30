@@ -1,268 +1,213 @@
 
 import { useState } from 'react'
+import {
+  Routes,
+  Route,
+  Link,
+  NavLink,
+  useNavigate
+} from 'react-router-dom'
+
 import './App.css'
-import ProductCatalog from './components/ProductCatalog'
 
-function Header({ carrito, onAbrirCarrito }) {
-  const totalProductos = carrito.reduce(
-    (total, producto) => total + producto.cantidad,
-    0
-  )
+import Home from './pages/home'
+import Products from './pages/Products'
+import News from './pages/News'
+import ProductDetail from './pages/ProductDetail'
 
+function Header({
+  carrito,
+  onAbrirCarrito,
+  busqueda,
+  setBusqueda,
+  onBuscar
+}) {
   return (
     <header className="header">
-      <div className="container header-container">
-        <a href="/" className="logo-area">
-          <img src="/img/logo.png" alt="Logo Pure Beauty" className="logo-img" />
-        </a>
+      <div className="header-container">
 
-        <div className="nav-and-actions">
-          <div className="top-nav-row">
-            <nav>
-              <ul className="nav-links">
-                <li><a href="/" className="nav-link active">Inicio</a></li>
-                <li><a href="#productos" className="nav-link">Productos</a></li>
-                <li><a href="#" className="nav-link">Novedades</a></li>
-              </ul>
-            </nav>
+        <Link to="/" className="logo" aria-label="Ir al inicio">
+          <img
+            src="/img/logo.png"
+            alt="Pure Beauty"
+            className="header-logo-img"
+          />
+        </Link>
 
-            <div className="search-cart-area">
-              <div className="search-box">
-                <input
-                  type="text"
-                  className="search-input"
-                  placeholder="Buscar productos..."
-                  aria-label="Buscar productos"
-                />
-                <button className="search-btn" type="button">
-                  <img
-                  src="/img/lupa.png"
-                  alt="Buscar"
-                  className="search-icon-img"
-                  />
-                  </button>
-              </div>
+        <nav className="nav">
+          <NavLink to="/">Inicio</NavLink>
+          <NavLink to="/productos">Productos</NavLink>
+          <NavLink to="/novedades">Beauty Tips</NavLink>
+        </nav>
 
-              <button
-                className="cart-icon"
-                type="button"
-                aria-label="Carrito de compras"
-                onClick={onAbrirCarrito}
-              >
-                <img 
-                src="/img/carrito.png" 
-                alt="Carrito de compras" 
-                className="cart-icon-img"
-                />
-                {totalProductos}
+        <form className="search-form" onSubmit={onBuscar}>
+          <input
+            type="text"
+            placeholder="Buscar productos..."
+            value={busqueda}
+            onChange={(e) => setBusqueda(e.target.value)}
+          />
 
-              </button>
-            </div>
-          </div>
+          <button type="submit" aria-label="Buscar">
+            Buscar
+          </button>
+        </form>
 
-          <div className="nav-divider"></div>
-        </div>
+        <button
+          className="cart-button"
+          onClick={onAbrirCarrito}
+          type="button"
+          aria-label="Abrir carrito de compras"
+        >
+          <img
+            src="/img/carrito.png"
+            alt="Carrito de compras"
+            className="header-cart-img"
+          />
+
+          {carrito.length > 0 && (
+            <span className="cart-count">
+              {carrito.length}
+            </span>
+          )}
+        </button>
       </div>
     </header>
-  )
-}
-
+  )}
 
 function Cart({
   carrito,
-  onEliminar,
   onCerrar,
-  onFinalizarCompra,
-  onCambiarCantidad
+  onEliminar,
+  onCambiarCantidad,
+  onFinalizarCompra
 }) {
   const total = carrito.reduce(
     (suma, producto) =>
-      suma + Number(producto.precio) * producto.cantidad,
+      suma + producto.precio * producto.stockCarrito,
     0
   )
 
   return (
-    <section className="cart-section">
-      <h2>Mi carrito de compras</h2>
+    <div className="cart-overlay">
+      <div className="cart-container">
 
-      <button type="button" onClick={onCerrar}>
-        Seguir comprando
-      </button>
+        <div className="cart-header">
+          <h2>Mi carrito</h2>
 
-      {carrito.length === 0 ? (
-        <p>Tu carrito está vacío. ¡Agrega tus productos favoritos!</p>
-      ) : (
-        <>
-          {carrito.map((producto) => (
-            <div key={producto.id} className="cart-item">
-
-              <img
-                src={producto.imagen}
-                alt={producto.nombre}
-                className="cart-product-image"
-              />
-
-              <div className="cart-product-info">
-                <h3>{producto.nombre}</h3>
-
-                <p>
-                  {Number(producto.precio).toLocaleString('es-CO', {
-                    style: 'currency',
-                    currency: 'COP',
-                    maximumFractionDigits: 0
-                  })}
-                </p>
-
-                <div className="cart-quantity">
-                  <button
-                    type="button"
-                    onClick={() => onCambiarCantidad(producto.id, -1)}
-                    aria-label="Disminuir cantidad"
-                  >
-                    −
-                  </button>
-
-                  <span>{producto.cantidad}</span>
-
-                  <button
-                    type="button"
-                    onClick={() => onCambiarCantidad(producto.id, 1)}
-                    disabled={producto.cantidad >= producto.stock}
-                    aria-label="Aumentar cantidad"
-                  >
-                    +
-                  </button>
-                </div>
-              </div>
-
-              <div className="cart-product-actions">
-                <strong>
-                  {(Number(producto.precio) * producto.cantidad)
-                    .toLocaleString('es-CO', {
-                      style: 'currency',
-                      currency: 'COP',
-                      maximumFractionDigits: 0
-                    })}
-                </strong>
-
-                <button
-                  type="button"
-                  onClick={() => onEliminar(producto.id)}
-                >
-                  Eliminar
-                </button>
-              </div>
-            </div>
-          ))}
-
-          <div className="cart-summary">
-            <span>Total de la compra</span>
-
-            <strong>
-              {total.toLocaleString('es-CO', {
-                style: 'currency',
-                currency: 'COP',
-                maximumFractionDigits: 0
-              })}
-            </strong>
-          </div>
-
-          <button
-            type="button"
-            onClick={onFinalizarCompra}
-          >
-            Finalizar compra
+          <button onClick={onCerrar} type="button">
+            Cerrar
           </button>
-        </>
-      )}
-    </section>
-  )
-}
-
-
-function Hero() {
-  return (
-    <section className="hero-section">
-      <div className="hero-img-col">
-        <img src="/img/makeup.png" alt="Maquillaje Pure Beauty" />
-      </div>
-
-      <div className="hero-text-col">
-        <h1 className="hero-title">Realza tu belleza</h1>
-        <p className="hero-subtitle">
-          Maquillaje de calidad para brillar todos los días
-        </p>
-        <a href="#" className="btn btn-magenta">
-          PÁGINA DE INICIO →
-        </a>
-      </div>
-    </section>
-  )
-}
-
-function LoginForm() {
-  const [correo, setCorreo] = useState('')
-  const [contrasena, setContrasena] = useState('')
-  const [mensaje, setMensaje] = useState('')
-
-  function handleSubmit(event) {
-    event.preventDefault()
-
-    if (!correo || !contrasena) {
-      setMensaje('Por favor, completa todos los campos.')
-      return
-    }
-
-    setMensaje('Formulario enviado correctamente.')
-  }
-
-  return (
-    <section className="login-section">
-      <h2>Iniciar sesión</h2>
-
-      <form onSubmit={handleSubmit}>
-        <div className="form-group">
-          <label htmlFor="correo">Correo electrónico</label>
-          <input
-            type="email"
-            id="correo"
-            placeholder="Ingresa tu correo"
-            value={correo}
-            onChange={(event) => setCorreo(event.target.value)}
-            required
-          />
         </div>
 
-        <div className="form-group">
-          <label htmlFor="contrasena">Contraseña</label>
-          <input
-            type="password"
-            id="contrasena"
-            placeholder="Ingresa tu contraseña"
-            value={contrasena}
-            onChange={(event) => setContrasena(event.target.value)}
-            required
-          />
-        </div>
+        {carrito.length === 0 ? (
+          <p>Tu carrito está vacío.</p>
+        ) : (
+          <>
+            <div className="cart-products">
 
-        <button type="submit" className="btn btn-magenta">
-          Iniciar sesión
-        </button>
+              {carrito.map((producto) => (
+                <div className="cart-item" key={producto.id}>
 
-        <p id="mensaje-login">{mensaje}</p>
-      </form>
-    </section>
+                  <img
+                    src={producto.imagen}
+                    alt={producto.nombre}
+                  />
+
+                  <div className="cart-item-info">
+
+                    <h3>{producto.nombre}</h3>
+
+                    <p>
+                      ${Number(producto.precio).toLocaleString('es-CO')}
+                    </p>
+
+                    <div className="cart-quantity">
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onCambiarCantidad(
+                            producto.id,
+                            producto.stockCarrito - 1
+                          )
+                        }
+                      >
+                        -
+                      </button>
+
+                      <span>{producto.stockCarrito}</span>
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onCambiarCantidad(
+                            producto.id,
+                            producto.stockCarrito + 1
+                          )
+                        }
+                      >
+                        +
+                      </button>
+
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => onEliminar(producto.id)}
+                  >
+                    Eliminar
+                  </button>
+
+                </div>
+              ))}
+
+            </div>
+
+            <div className="cart-total">
+
+              <h3>
+                Total: ${total.toLocaleString('es-CO')}
+              </h3>
+
+              <button
+                type="button"
+                onClick={onFinalizarCompra}
+              >
+                Finalizar compra
+              </button>
+
+            </div>
+          </>
+        )}
+      </div>
+    </div>
   )
 }
 
 function Footer() {
   return (
     <footer className="footer">
-      <div className="container footer-content">
-        <span className="logo-text">PURE BEAUTY</span>
+      <div className="footer-content">
+
+        <div>
+          <img
+            src="/img/logo.png"
+            alt="Pure Beauty"
+            className="footer-logo"
+          />
+
+          <p className="footer-description">
+            Realza tu belleza, expresa tu esencia.
+          </p>
+        </div>
+
         <p className="footer-text">
-          © 2026 Pure Beauty. Todos los derechos reservados.
+          © {new Date().getFullYear()} Pure Beauty.
+          Todos los derechos reservados.
         </p>
+
       </div>
     </footer>
   )
@@ -272,88 +217,158 @@ function App() {
   const [carrito, setCarrito] = useState([])
   const [mostrarCarrito, setMostrarCarrito] = useState(false)
   const [versionCatalogo, setVersionCatalogo] = useState(0)
+  const [busqueda, setBusqueda] = useState('')
 
-  function agregarAlCarrito(producto) {
-    setCarrito((carritoActual) => {
-      const existe = carritoActual.find(
+  const navigate = useNavigate()
+
+  const agregarAlCarrito = (producto) => {
+    setCarrito((actual) => {
+      const existente = actual.find(
         (item) => item.id === producto.id
       )
 
-      if (existe) {
-        return carritoActual.map((item) =>
+      if (existente) {
+        if (existente.stockCarrito >= producto.cantidad) {
+          alert('No hay más unidades disponibles.')
+          return actual
+        }
+
+        return actual.map((item) =>
           item.id === producto.id
-            ? { ...item, cantidad: item.cantidad + 1 }
+            ? {
+                ...item,
+                stockCarrito: item.stockCarrito + 1
+              }
             : item
         )
       }
 
-      return [...carritoActual, { ...producto, cantidad: 1 }]
+      if (producto.cantidad <= 0) {
+        alert('Este producto no tiene unidades disponibles.')
+        return actual
+      }
+
+      return [
+        ...actual,
+        {
+          ...producto,
+          stockCarrito: 1
+        }
+      ]
     })
   }
 
-  function eliminarDelCarrito(id) {
-    setCarrito((carritoActual) =>
-      carritoActual.filter((producto) => producto.id !== id)
+  const eliminarDelCarrito = (id) => {
+    setCarrito((actual) =>
+      actual.filter((producto) => producto.id !== id)
     )
   }
 
+  const cambiarCantidad = (id, cantidad) => {
+    setCarrito((actual) =>
+      actual
+        .map((producto) => {
+          if (producto.id !== id) return producto
 
-function cambiarCantidad(id, cambio) {
-  setCarrito((carritoActual) =>
-    carritoActual.map((producto) => {
-      if (producto.id === id) {
-        const nuevaCantidad = producto.cantidad + cambio
+          if (cantidad <= 0) return null
 
-        if (nuevaCantidad < 1 || nuevaCantidad > producto.stock) {
-          return producto
-        }
+          if (cantidad > producto.cantidad) {
+            alert('No hay suficiente inventario.')
+            return producto
+          }
 
-        return {
-          ...producto,
-          cantidad: nuevaCantidad
-        }
+          return {
+            ...producto,
+            stockCarrito: cantidad
+          }
+        })
+        .filter(Boolean)
+    )
+  }
+
+  const buscarProducto = async (e) => {
+    e.preventDefault()
+
+    const termino = busqueda.trim().toLowerCase()
+
+    if (!termino) {
+      alert('Escribe el nombre de un producto.')
+      return
+    }
+
+    try {
+      const respuesta = await fetch(
+        'http://localhost:8080/api/productos'
+      )
+
+      if (!respuesta.ok) {
+        throw new Error('No se pudieron consultar los productos.')
       }
 
-      return producto
-    })
-  )
-}
+      const productos = await respuesta.json()
 
-  async function finalizarCompra() {
+      const encontrado = productos.find((producto) =>
+        producto.nombre?.toLowerCase().includes(termino)
+      )
+
+      if (encontrado) {
+        setBusqueda('')
+        navigate(`/producto/${encontrado.id}`)
+      } else {
+        alert('No se encontró ningún producto con ese nombre.')
+      }
+
+    } catch (error) {
+      console.error('Error en la búsqueda:', error)
+      alert('No fue posible realizar la búsqueda.')
+    }
+  }
+
+  const finalizarCompra = async () => {
     if (carrito.length === 0) {
       alert('Tu carrito está vacío.')
       return
     }
 
-    try {
-      const respuesta = await fetch('http://localhost:8080/api/compras', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          idUsuario: 1,
-          productos: carrito.map((producto) => ({
-            idProducto: producto.id,
-            cantidad: producto.cantidad
-          }))
-        })
-      })
+    const total = carrito.reduce(
+      (suma, producto) =>
+        suma + producto.precio * producto.stockCarrito,
+      0
+    )
 
-      const datos = await respuesta.json()
+    const compra = {
+  idUsuario: 1,
+  productos: carrito.map((producto) => ({
+    idProducto: producto.id,
+    cantidad: producto.stockCarrito
+  }))
+}
+
+    try {
+      const respuesta = await fetch(
+        'http://localhost:8080/api/compras',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(compra)
+        }
+      )
 
       if (!respuesta.ok) {
-        throw new Error(datos.error || 'No se pudo realizar la compra.')
+        throw new Error('No se pudo registrar la compra.')
       }
 
-      alert(`¡Compra realizada correctamente! Número de pedido: ${datos.id}`)
+      alert('¡Compra registrada correctamente!')
 
-      setCarrito([])
-      setVersionCatalogo((versionActual) => versionActual + 1)
+    setCarrito([])
       setMostrarCarrito(false)
+      setVersionCatalogo((actual) => actual + 1)
 
     } catch (error) {
-      alert('Error al realizar la compra: ' + error.message)
+      console.error('Error al finalizar la compra:', error)
+      alert('No fue posible completar la compra.')
     }
   }
 
@@ -361,31 +376,76 @@ function cambiarCantidad(id, cambio) {
     <>
       <Header
         carrito={carrito}
-        onAbrirCarrito={() => setMostrarCarrito(!mostrarCarrito)}
+        onAbrirCarrito={() => setMostrarCarrito(true)}
+        busqueda={busqueda}
+        setBusqueda={setBusqueda}
+        onBuscar={buscarProducto}
       />
 
-      <main className="container">
-        <Hero />
+      <main>
+        <Routes>
 
-        {mostrarCarrito ? (
-          <Cart
-            carrito={carrito}
-            onEliminar={eliminarDelCarrito}
-            onCerrar={() => setMostrarCarrito(false)}
-            onFinalizarCompra={finalizarCompra}
-            onCambiarCantidad={cambiarCantidad}
+          <Route
+            path="/"
+            element={
+              <Home
+                onAgregar={agregarAlCarrito}
+                versionCatalogo={versionCatalogo}
+              />
+            }
           />
-        ) : (
-          <ProductCatalog
-          onAgregar={agregarAlCarrito}
-          versionCatalogo={versionCatalogo}
-          />
-        )}
 
-        <LoginForm />
+          <Route
+            path="/productos"
+            element={
+              <Products
+                onAgregar={agregarAlCarrito}
+                versionCatalogo={versionCatalogo}
+              />
+            }
+          />
+
+          <Route
+            path="/novedades"
+            element={<News />}
+          />
+
+          <Route
+            path="/producto/:id"
+            element={
+              <ProductDetail
+                onAgregar={agregarAlCarrito}
+              />
+            }
+          />
+
+          <Route
+            path="*"
+            element={
+              <div className="not-found">
+                <h2>Página no encontrada</h2>
+
+                <Link to="/">
+                  Volver al inicio
+                </Link>
+              </div>
+            }
+          />
+
+        </Routes>
       </main>
 
       <Footer />
+
+      {mostrarCarrito && (
+        <Cart
+          carrito={carrito}
+          onCerrar={() => setMostrarCarrito(false)}
+          onEliminar={eliminarDelCarrito}
+          onCambiarCantidad={cambiarCantidad}
+          onFinalizarCompra={finalizarCompra}
+        />
+      )}
     </>
   )
 }

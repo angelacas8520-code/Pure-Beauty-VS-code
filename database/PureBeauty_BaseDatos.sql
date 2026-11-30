@@ -126,7 +126,12 @@ CREATE TABLE `productos` (
 
 LOCK TABLES `productos` WRITE;
 /*!40000 ALTER TABLE `productos` DISABLE KEYS */;
-INSERT INTO `productos` VALUES (3,'Base liquida Pure Beauty',45000.00,10,2);
+INSERT INTO `productos` VALUES
+(3,'Base liquida Pure Beauty',45000.00,10,2),
+(4,'Labial Mate Pure Beauty',22000.00,15,2),
+(5,'Brocha para Polvo Pure Beauty',18000.00,12,2),
+(6,'Paleta de Sombras Pure Beauty',35000.00,8,2),
+(7,'Rubor Pure Beauty',28000.00,17,2);
 /*!40000 ALTER TABLE `productos` ENABLE KEYS */;
 UNLOCK TABLES;
 
