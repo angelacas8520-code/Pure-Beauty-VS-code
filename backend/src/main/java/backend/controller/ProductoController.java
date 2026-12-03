@@ -19,13 +19,13 @@ public class ProductoController {
         this.productoService = productoService;
     }
 
-    // Listar todos los productos
+
     @GetMapping
     public List<Producto> listarProductos() {
         return productoService.listarProductos();
     }
 
-    // Buscar producto por ID
+
     @GetMapping("/{id}")
     public ResponseEntity<Producto> buscarProducto(@PathVariable Integer id) {
         Producto producto = productoService.buscarProducto(id);
@@ -37,13 +37,13 @@ public class ProductoController {
         return ResponseEntity.ok(producto);
     }
 
-    // Registrar producto
+
     @PostMapping
     public Producto guardarProducto(@RequestBody Producto producto) {
         return productoService.guardarProducto(producto);
     }
 
-    // Actualizar producto
+
     @PutMapping("/{id}")
     public ResponseEntity<Producto> actualizarProducto(
             @PathVariable Integer id,
@@ -58,7 +58,7 @@ public class ProductoController {
         return ResponseEntity.ok(producto);
     }
 
-    // Eliminar producto
+    
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> eliminarProducto(@PathVariable Integer id) {
 
