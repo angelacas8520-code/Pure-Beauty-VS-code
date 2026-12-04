@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Pedido.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">backend.entity</a> &gt; <span class="el_source">Pedido.java</span></div><h1>Pedido.java</h1><pre class="source lang-java linenums">
+package backend.entity;
+
+import jakarta.persistence.*;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = &quot;pedidos&quot;)
+public class Pedido {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
+
+    @Column(name = &quot;id_usuario&quot;, nullable = false)
+    private Integer idUsuario;
+
+    @Column(name = &quot;fecha&quot;)
+    private LocalDateTime fecha;
+
+    @Column(nullable = false, precision = 10, scale = 2)
+    private BigDecimal total;
+
+    private String estado;
+
+<span class="fc" id="L27">    public Pedido() {</span>
+<span class="fc" id="L28">    }</span>
+
+    public Integer getId() {
+<span class="fc" id="L31">        return id;</span>
+    }
+
+    public void setId(Integer id) {
+<span class="fc" id="L35">        this.id = id;</span>
+<span class="fc" id="L36">    }</span>
+
+    public Integer getIdUsuario() {
+<span class="nc" id="L39">        return idUsuario;</span>
+    }
+
+    public void setIdUsuario(Integer idUsuario) {
+<span class="fc" id="L43">        this.idUsuario = idUsuario;</span>
+<span class="fc" id="L44">    }</span>
+
+    public LocalDateTime getFecha() {
+<span class="nc" id="L47">        return fecha;</span>
+    }
+
+    public void setFecha(LocalDateTime fecha) {
+<span class="fc" id="L51">        this.fecha = fecha;</span>
+<span class="fc" id="L52">    }</span>
+
+    public BigDecimal getTotal() {
+<span class="fc" id="L55">        return total;</span>
+    }
+
+    public void setTotal(BigDecimal total) {
+<span class="fc" id="L59">        this.total = total;</span>
+<span class="fc" id="L60">    }</span>
+
+    public String getEstado() {
+<span class="fc" id="L63">        return estado;</span>
+    }
+
+    public void setEstado(String estado) {
+<span class="fc" id="L67">        this.estado = estado;</span>
+<span class="fc" id="L68">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PedidoController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">backend.controller</a> &gt; <span class="el_source">PedidoController.java</span></div><h1>PedidoController.java</h1><pre class="source lang-java linenums">
+package backend.controller;
+
+import backend.entity.Pedido;
+import backend.service.PedidoService;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping(&quot;/api/pedidos&quot;)
+@CrossOrigin(origins = &quot;http://localhost:5173&quot;)
+public class PedidoController {
+
+    private final PedidoService pedidoService;
+
+<span class="fc" id="L18">    public PedidoController(PedidoService pedidoService) {</span>
+<span class="fc" id="L19">        this.pedidoService = pedidoService;</span>
+<span class="fc" id="L20">    }</span>
+
+    // Listar todos los pedidos
+    @GetMapping
+    public List&lt;Pedido&gt; listarPedidos() {
+<span class="fc" id="L25">        return pedidoService.listarPedidos();</span>
+    }
+
+    // Buscar un pedido por ID
+    @GetMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;Pedido&gt; buscarPedido(@PathVariable Integer id) {
+<span class="fc" id="L31">        return pedidoService.buscarPedido(id)</span>
+<span class="fc" id="L32">                .map(ResponseEntity::ok)</span>
+<span class="fc" id="L33">                .orElse(ResponseEntity.notFound().build());</span>
+    }
+
+    // Listar pedidos por usuario
+    @GetMapping(&quot;/usuario/{idUsuario}&quot;)
+    public List&lt;Pedido&gt; listarPedidosPorUsuario(
+            @PathVariable Integer idUsuario) {
+<span class="fc" id="L40">        return pedidoService.listarPedidosPorUsuario(idUsuario);</span>
+    }
+
+    // Crear un pedido
+    @PostMapping
+    public Pedido guardarPedido(@RequestBody Pedido pedido) {
+<span class="fc" id="L46">        return pedidoService.guardarPedido(pedido);</span>
+    }
+
+    // Actualizar un pedido
+    @PutMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;Pedido&gt; actualizarPedido(
+            @PathVariable Integer id,
+            @RequestBody Pedido pedidoActualizado) {
+
+<span class="fc" id="L55">        return pedidoService.buscarPedido(id)</span>
+<span class="fc" id="L56">                .map(pedido -&gt; {</span>
+<span class="fc" id="L57">                    pedido.setTotal(pedidoActualizado.getTotal());</span>
+<span class="fc" id="L58">                    pedido.setEstado(pedidoActualizado.getEstado());</span>
+
+<span class="fc" id="L60">                    Pedido actualizado = pedidoService.guardarPedido(pedido);</span>
+
+<span class="fc" id="L62">                    return ResponseEntity.ok(actualizado);</span>
+                })
+<span class="fc" id="L64">                .orElse(ResponseEntity.notFound().build());</span>
+    }
+
+    // Eliminar un pedido
+    @DeleteMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;Void&gt; eliminarPedido(@PathVariable Integer id) {
+<span class="fc" id="L70">        pedidoService.eliminarPedido(id);</span>
+<span class="fc" id="L71">        return ResponseEntity.noContent().build();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>
