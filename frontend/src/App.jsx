@@ -298,7 +298,7 @@ function App() {
 
     try {
       const respuesta = await fetch(
-        'http://localhost:8080/api/productos'
+        `${import.meta.env.VITE_API_URL}/api/productos`
       )
 
       if (!respuesta.ok) {
@@ -346,7 +346,7 @@ function App() {
 
     try {
       const respuesta = await fetch(
-        'http://localhost:8080/api/compras',
+        `${import.meta.env.VITE_API_URL}/api/compras`,
         {
           method: 'POST',
           headers: {

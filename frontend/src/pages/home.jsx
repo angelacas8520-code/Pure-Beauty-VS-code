@@ -76,7 +76,7 @@ function Home({ onAgregar }) {
   const [error, setError] = useState('')
 
   useEffect(() => {
-    fetch('http://localhost:8080/api/productos')
+    fetch(`${import.meta.env.VITE_API_URL}/api/productos`)
       .then((respuesta) => {
         if (!respuesta.ok) {
           throw new Error('No se pudieron cargar los productos.')

@@ -24,7 +24,7 @@ function ProductDetail({ onAgregar }) {
     setCargando(true)
     setError('')
 
-    fetch(`http://localhost:8080/api/productos/${id}`)
+fetch(`${import.meta.env.VITE_API_URL}/api/productos/${id}`)
       .then((respuesta) => {
         if (!respuesta.ok) {
           throw new Error('No se encontró el producto.')
