@@ -25,11 +25,12 @@ function obtenerImagen(nombre) {
 function Products({ onAgregar }) {
   const [productos, setProductos] = useState([])
   const [categoriaSeleccionada, setCategoriaSeleccionada] = useState(0)
+  const [busqueda, setBusqueda] = useState('')
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState('')
 
   useEffect(() => {
-fetch(`${import.meta.env.VITE_API_URL}/api/productos`)
+    fetch(`${import.meta.env.VITE_API_URL}/api/productos`)
       .then((respuesta) => {
         if (!respuesta.ok) {
           throw new Error('No se pudieron cargar los productos.')
@@ -38,6 +39,12 @@ fetch(`${import.meta.env.VITE_API_URL}/api/productos`)
         return respuesta.json()
       })
       .then((datos) => {
+        console.table(datos.map(producto => ({
+  nombre: producto.nombre,
+  idCategoria: producto.idCategoria,
+  idCategoriaConTilde: producto['idCategoría'],
+  categoria: producto.categoria
+})))
         const productosValidos = datos.filter(
           (producto) =>
             producto.nombre &&
@@ -55,11 +62,18 @@ fetch(`${import.meta.env.VITE_API_URL}/api/productos`)
       })
   }, [])
 
-  const productosFiltrados = productos.filter(
-    (producto) =>
+  const productosFiltrados = productos.filter((producto) => {
+    const idCategoria = producto.idCategoria ?? producto['idCategoría']
+    const coincideCategoria =
       categoriaSeleccionada === 0 ||
-      producto.idCategoria === categoriaSeleccionada
-  )
+      idCategoria === categoriaSeleccionada
+
+    const coincideBusqueda = producto.nombre
+      .toLowerCase()
+      .includes(busqueda.trim().toLowerCase())
+
+    return coincideCategoria && coincideBusqueda
+  })
 
   if (cargando) {
     return <p>Cargando productos...</p>
@@ -98,26 +112,38 @@ fetch(`${import.meta.env.VITE_API_URL}/api/productos`)
         </aside>
 
         <div className="products-results">
+          <input
+            type="search"
+            className="product-search"
+            placeholder="Buscar productos..."
+            value={busqueda}
+            onChange={(e) => setBusqueda(e.target.value)}
+          />
+
           <div className="catalog-grid">
             {productosFiltrados.length > 0 ? (
-              productosFiltrados.map((producto) => (
-                <ProductCard
-                  key={producto.id}
-                  nombre={producto.nombre}
-                  precio={producto.precio}
-                  cantidad={producto.cantidad}
-                  imagen={obtenerImagen(producto.nombre)}
-                  onAgregar={() =>
-                    onAgregar({
-                      ...producto,
-                      imagen: obtenerImagen(producto.nombre),
-                      stock: producto.cantidad
-                    })
-                  }
-                />
-              ))
+              productosFiltrados.map((producto) => {
+                const imagen = obtenerImagen(producto.nombre)
+
+                return (
+                  <ProductCard
+                    key={producto.id}
+                    nombre={producto.nombre}
+                    precio={producto.precio}
+                    cantidad={producto.cantidad}
+                    imagen={imagen}
+                    onAgregar={() =>
+                      onAgregar({
+                        ...producto,
+                        imagen,
+                        stock: producto.cantidad
+                      })
+                    }
+                  />
+                )
+              })
             ) : (
-              <p>No hay productos disponibles en esta categoría.</p>
+              <p>No se encontraron productos.</p>
             )}
           </div>
         </div>
