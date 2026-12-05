@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CompraService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">backend.service</a> &gt; <span class="el_source">CompraService.java</span></div><h1>CompraService.java</h1><pre class="source lang-java linenums">
+package backend.service;
+
+import backend.dto.CompraDTO;
+import backend.dto.DetalleCompraDTO;
+import backend.entity.Pedido;
+import backend.entity.PedidoDetalle;
+import backend.entity.Producto;
+import backend.repository.PedidoRepository;
+import backend.repository.PedidoDetalleRepository;
+import backend.repository.ProductoRepository;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+
+@Service
+public class CompraService {
+
+    private final PedidoRepository pedidoRepository;
+    private final PedidoDetalleRepository detalleRepository;
+    private final ProductoRepository productoRepository;
+
+<span class="fc" id="L26">    public CompraService(</span>
+            PedidoRepository pedidoRepository,
+            PedidoDetalleRepository detalleRepository,
+            ProductoRepository productoRepository) {
+
+<span class="fc" id="L31">        this.pedidoRepository = pedidoRepository;</span>
+<span class="fc" id="L32">        this.detalleRepository = detalleRepository;</span>
+<span class="fc" id="L33">        this.productoRepository = productoRepository;</span>
+<span class="fc" id="L34">    }</span>
+
+    @Transactional
+    public Pedido realizarCompra(CompraDTO compra) {
+
+<span class="fc bfc" id="L39" title="All 2 branches covered.">        if (compra.getIdUsuario() == null ||</span>
+<span class="pc bpc" id="L40" title="1 of 2 branches missed.">            compra.getProductos() == null ||</span>
+<span class="fc bfc" id="L41" title="All 2 branches covered.">            compra.getProductos().isEmpty()) {</span>
+<span class="fc" id="L42">            throw new IllegalArgumentException(</span>
+<span class="fc" id="L43">                &quot;La compra debe tener un usuario y productos.&quot;</span>
+            );
+        }
+
+<span class="fc" id="L47">        BigDecimal total = BigDecimal.ZERO;</span>
+
+        // Validar productos y calcular el total
+<span class="fc bfc" id="L50" title="All 2 branches covered.">        for (DetalleCompraDTO item : compra.getProductos()) {</span>
+
+<span class="pc bpc" id="L52" title="1 of 2 branches missed.">            if (item.getIdProducto() == null ||</span>
+<span class="pc bpc" id="L53" title="1 of 2 branches missed.">                item.getCantidad() == null ||</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">                item.getCantidad() &lt;= 0) {</span>
+<span class="fc" id="L55">                throw new IllegalArgumentException(</span>
+<span class="fc" id="L56">                    &quot;Los datos del producto no son válidos.&quot;</span>
+                );
+            }
+
+<span class="fc" id="L60">            Producto producto = productoRepository</span>
+<span class="fc" id="L61">                .findById(item.getIdProducto())</span>
+<span class="fc" id="L62">                .orElseThrow(() -&gt; new IllegalArgumentException(</span>
+<span class="fc" id="L63">                    &quot;No existe el producto &quot; + item.getIdProducto()</span>
+<span class="fc" id="L64">                ));</span>
+
+<span class="fc bfc" id="L66" title="All 2 branches covered.">            if (producto.getCantidad() &lt; item.getCantidad()) {</span>
+<span class="fc" id="L67">                throw new IllegalArgumentException(</span>
+<span class="fc" id="L68">                    &quot;No hay suficientes unidades de &quot; + producto.getNombre()</span>
+                );
+            }
+
+<span class="fc" id="L72">            BigDecimal subtotal = producto.getPrecio()</span>
+<span class="fc" id="L73">                .multiply(BigDecimal.valueOf(item.getCantidad()));</span>
+
+<span class="fc" id="L75">            total = total.add(subtotal);</span>
+        }
+
+        // Crear el pedido
+<span class="fc" id="L79">        Pedido pedido = new Pedido();</span>
+<span class="fc" id="L80">        pedido.setIdUsuario(compra.getIdUsuario());</span>
+<span class="fc" id="L81">        pedido.setFecha(LocalDateTime.now());</span>
+<span class="fc" id="L82">        pedido.setTotal(total);</span>
+<span class="fc" id="L83">        pedido.setEstado(&quot;Pendiente&quot;);</span>
+
+<span class="fc" id="L85">        Pedido pedidoGuardado = pedidoRepository.save(pedido);</span>
+
+        // Guardar los detalles y descontar inventario
+<span class="fc bfc" id="L88" title="All 2 branches covered.">        for (DetalleCompraDTO item : compra.getProductos()) {</span>
+
+<span class="fc" id="L90">            Producto producto = productoRepository</span>
+<span class="fc" id="L91">                .findById(item.getIdProducto())</span>
+<span class="fc" id="L92">                .orElseThrow();</span>
+
+<span class="fc" id="L94">            BigDecimal subtotal = producto.getPrecio()</span>
+<span class="fc" id="L95">                .multiply(BigDecimal.valueOf(item.getCantidad()));</span>
+
+<span class="fc" id="L97">            PedidoDetalle detalle = new PedidoDetalle();</span>
+<span class="fc" id="L98">            detalle.setIdPedido(pedidoGuardado.getId());</span>
+<span class="fc" id="L99">            detalle.setIdProducto(producto.getId());</span>
+<span class="fc" id="L100">            detalle.setCantidad(item.getCantidad());</span>
+<span class="fc" id="L101">            detalle.setPrecioUnitario(producto.getPrecio());</span>
+<span class="fc" id="L102">            detalle.setSubtotal(subtotal);</span>
+
+<span class="fc" id="L104">            detalleRepository.save(detalle);</span>
+
+<span class="fc" id="L106">            producto.setCantidad(</span>
+<span class="fc" id="L107">                producto.getCantidad() - item.getCantidad()</span>
+            );
+
+<span class="fc" id="L110">            productoRepository.save(producto);</span>
+        }
+
+<span class="fc" id="L113">        return pedidoGuardado;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>
